@@ -41,6 +41,12 @@ const hiddenTab = { display: 'none' as const, width: 0, height: 0, overflow: 'hi
 const MainTabNavigator: React.FC = () => {
   const { user } = useAuth();
 
+  // No logout, `user` vira null antes do RootStack terminar de desmontar a
+  // rota "Main". Sem esse guard, a conta admin trocaria <AdminTabNavigator>
+  // pelo Tab.Navigator padrão (outro conjunto de rotas) sob o mesmo estado
+  // de navegação, o que dispara "Maximum update depth exceeded".
+  if (!user) return null;
+
   if (isArticleAdmin(user)) return <AdminTabNavigator />;
 
   const isPaciente = user?.tipo === TipoUsuario.PACIENTE;
